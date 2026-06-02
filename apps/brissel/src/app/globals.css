@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* BRISSEL JOYERÍA — Lujo clásico · Cinzel / Montserrat / Inter */
+
+@layer base {
+  :root {
+    --brissel-slate: #1a2126;
+    --brissel-slate-deep: #12161a;
+    --brissel-champagne: #c5a059;
+    --brissel-pearl: #f9f9f9;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: var(--brissel-slate-deep);
+    color: var(--brissel-pearl);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  .font-heading,
+  .font-display {
+    font-family: var(--font-cinzel), serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: var(--editorial, 0.12em);
+    color: var(--brissel-pearl);
+  }
+
+  h3,
+  .font-accent {
+    font-family: var(--font-montserrat), sans-serif;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+  }
+}
+
+@layer components {
+  .btn-champagne {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 2rem;
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--brissel-slate-deep);
+    background-color: var(--brissel-champagne);
+    border: 1px solid var(--brissel-champagne);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-champagne:hover {
+    background-color: #d4af37;
+    border-color: #d4af37;
+    box-shadow: 0 8px 28px rgba(197, 160, 89, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-outline-pearl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 2rem;
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--brissel-pearl);
+    background: transparent;
+    border: 0.5px solid rgba(197, 160, 89, 0.5);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-outline-pearl:hover {
+    border-color: var(--brissel-champagne);
+    background: rgba(197, 160, 89, 0.08);
+  }
+
+  .glass-panel {
+    border: 0.5px solid rgba(197, 160, 89, 0.35);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .card-luxury {
+    border: 0.5px solid rgba(197, 160, 89, 0.2);
+    background: rgba(26, 33, 38, 0.6);
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-luxury:hover {
+    border-color: rgba(197, 160, 89, 0.45);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    transform: translateY(-4px);
+  }
+
+  .ui-label {
+    font-family: var(--font-montserrat), sans-serif;
+    font-size: 0.625rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: #9ca3a8;
+  }
+
+  .ui-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.9375rem;
+    color: var(--brissel-pearl);
+    background: rgba(18, 22, 26, 0.8);
+    border: 0.5px solid rgba(197, 160, 89, 0.3);
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .ui-input:focus {
+    border-color: var(--brissel-champagne);
+    box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.2);
+  }
+
+  .price-display {
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .section-editorial {
+    text-align: center;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .divider-luxury {
+    height: 0.5px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(197, 160, 89, 0.5),
+      transparent
+    );
+  }
+}
+
+@layer utilities {
+  .text-champagne-gradient {
+    background: linear-gradient(135deg, #f9f9f9 0%, #c5a059 50%, #d4af37 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

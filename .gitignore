@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build
+.next
+out
+dist
+.turbo
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+coverage
+playwright-report
+test-results
+
+# Debug
+*.log
+npm-debug.log*
+
+# Drizzle
+drizzle/meta
+
+# Sentry
+.sentryclirc

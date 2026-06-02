@@ -1,0 +1,33 @@
+/** Catálogo demo — usado como fallback si la BD no está disponible */
+export const FALLBACK_PRODUCTS = [
+  {
+    id: 'fallback-1',
+    name: 'Anillo Solitario Oro 18k',
+    slug: 'anillo-solitario-oro-18k',
+    shortDescription: 'Diamante certificado en montura clásica.',
+    description: 'Anillo de compromiso en oro amarillo 18 quilates.',
+    category: 'rings' as const,
+    metalType: 'gold_18k' as const,
+    price: 450000000,
+    stock: 3,
+    isActive: true,
+    isFeatured: true,
+    images: [{ url: '/placeholder-ring.jpg', alt: 'Anillo solitario', order: 0 }],
+    tags: ['compromiso', 'oro', 'diamante'],
+  },
+  {
+    id: 'fallback-2',
+    name: 'Collar Perla de Río',
+    slug: 'collar-perla-rio',
+    shortDescription: 'Elegancia atemporal en plata 925.',
+    description: null,
+    category: 'necklaces' as const,
+    metalType: 'silver_925' as const,
+    price: 89000000,
+    stock: 5,
+    isActive: true,
+    isFeatured: true,
+    images: [{ url: '/placeholder-necklace.jpg', alt: 'Collar perlas', order: 0 }],
+    tags: ['perlas', 'plata'],
+  },
+];

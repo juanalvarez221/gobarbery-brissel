@@ -1,0 +1,28 @@
+services:
+  postgres-gobarbery:
+    image: postgres:16-alpine
+    container_name: gobarbery-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gobarbery
+    ports:
+      - '5434:5432'
+    volumes:
+      - gobarbery_pg:/var/lib/postgresql/data
+
+  postgres-brissel:
+    image: postgres:16-alpine
+    container_name: brissel-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: brissel
+    ports:
+      - '5435:5432'
+    volumes:
+      - brissel_pg:/var/lib/postgresql/data
+
+volumes:
+  gobarbery_pg:
+  brissel_pg:
