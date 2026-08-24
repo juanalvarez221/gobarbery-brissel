@@ -2,46 +2,44 @@
 
 import Link from 'next/link';
 import { CalendarPicker } from '@/components/booking/CalendarPicker';
+import { BookingStepNav } from '@/components/booking/BookingStepNav';
 import { TimeSlotGrid } from '@/components/booking/TimeSlotGrid';
-import { GoldButton } from '@/components/shared/GoldButton';
 import { useBookingStore } from '@/stores/booking-store';
 
 export default function AgendarFechaPage() {
-  const { barberId, serviceId, scheduledAt } = useBookingStore();
+  const { barberId, serviceId } = useBookingStore();
 
   if (!barberId || !serviceId) {
     return (
-      <p className="text-muted">
-        <Link href="/agendar" className="text-gold-dark underline">
-          Completa los pasos anteriores
+      <div className="mx-auto max-w-4xl">
+        <p className="font-heading text-lg text-foreground">Faltan pasos previos</p>
+        <p className="mt-2 text-sm text-muted">
+          {!serviceId
+            ? 'Primero elige un servicio.'
+            : 'Selecciona un barbero antes de elegir fecha y hora.'}
+        </p>
+        <Link
+          href={!serviceId ? '/agendar/servicio' : '/agendar/barbero'}
+          className="mt-6 inline-flex min-h-11 cursor-pointer items-center text-sm text-platinum-light underline underline-offset-4"
+        >
+          Volver al paso anterior
         </Link>
-      </p>
+      </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <p className="section-eyebrow mb-3">Reserva</p>
+    <div className="mx-auto max-w-5xl">
+      <p className="section-eyebrow mb-2">Reserva</p>
       <h1 className="section-title mb-2">Fecha y horario</h1>
-      <p className="text-muted mb-10">Paso 3 de 4</p>
-      <div className="grid gap-10 md:grid-cols-2">
+      <p className="mb-6 max-w-xl text-sm leading-relaxed text-muted sm:mb-8">
+        Festivos de Colombia y domingos permanecen cerrados.
+      </p>
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-8">
         <CalendarPicker />
         <TimeSlotGrid />
       </div>
-      <div className="mt-8 flex justify-between">
-        <Link href="/agendar/barbero" className="text-muted hover:text-foreground text-sm">
-          ← Volver
-        </Link>
-        {scheduledAt ? (
-          <GoldButton href="/agendar/confirmar" className="px-6 py-2.5 text-[11px]">
-            Continuar
-          </GoldButton>
-        ) : (
-          <GoldButton className="px-6 py-2.5 text-[11px] opacity-40" disabled>
-            Continuar
-          </GoldButton>
-        )}
-      </div>
+      <BookingStepNav step={4} backHref="/agendar/barbero" backLabel="Barbero" />
     </div>
   );
 }

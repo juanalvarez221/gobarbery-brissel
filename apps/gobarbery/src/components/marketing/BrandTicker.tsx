@@ -2,15 +2,12 @@ const TICKER_ITEMS = [
   'Precisión',
   'Estilo',
   'Confianza',
-  'Corte clásico',
-  'Barba definida',
-  'Grooming premium',
-  'Técnica profesional',
-  'Atención personalizada',
-  'Detalle impecable',
-  'Imagen elevada',
-  'Ritual de barbería',
-  'Excelencia',
+  'Corte',
+  'Barba',
+  'Combo',
+  'Tratamiento',
+  'Detalle',
+  'GoBarbery',
 ] as const;
 
 export function BrandTicker() {

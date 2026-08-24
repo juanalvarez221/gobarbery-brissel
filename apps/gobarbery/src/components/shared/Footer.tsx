@@ -19,10 +19,13 @@ export function Footer() {
           </div>
 
           <nav className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-[10px] uppercase tracking-nav text-muted md:justify-end">
-            <Link href="/servicios" className="transition-colors hover:text-foreground">
+            <Link href="/#servicios" className="transition-colors hover:text-foreground">
               Servicios
             </Link>
-            <Link href="/barberos" className="transition-colors hover:text-foreground">
+            <Link href="/#experiencia" className="transition-colors hover:text-foreground">
+              Experiencia
+            </Link>
+            <Link href="/#profesionales" className="transition-colors hover:text-foreground">
               Profesionales
             </Link>
             <Link href="/agendar" className="transition-colors hover:text-foreground">

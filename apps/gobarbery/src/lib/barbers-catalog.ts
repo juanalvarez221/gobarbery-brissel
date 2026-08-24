@@ -9,40 +9,44 @@ export type BusinessBarber = {
   order: number;
 };
 
+/** Todo el equipo está capacitado en corte, barba, combo y tratamientos. */
+export const TEAM_TRAINING_NOTE =
+  'Todo el equipo está capacitado en cada servicio. Elige con quien te sientas más a gusto.';
+
 export const BUSINESS_BARBERS: BusinessBarber[] = [
   {
     name: 'Emanuel',
     slug: 'emanuel',
-    bio: 'Detallista por naturaleza. En cada servicio busca simetría, limpieza y un acabado impecable. Trabaja con calma y precisión para que salgas con la mejor versión de tu estilo.',
-    tagline: 'Simetría y acabados impecables.',
-    specialties: ['Corte', 'Barba'],
+    bio: 'Atiende con calma y precisión. Cuida la simetría y la limpieza en cada visita para que salgas cómodo, con un acabado claro y bien definido.',
+    tagline: 'Calma, escucha y detalle en cada visita.',
+    specialties: [],
     photoUrl: '/barbers/emanuel.png',
     order: 1,
   },
   {
     name: 'Juan Ochoa',
     slug: 'juan-ochoa',
-    bio: 'Combina técnica actual con criterio sólido en cada pasada. Escucha, aconseja y ejecuta sin apuros. En la silla se nota su compromiso con un resultado limpio y bien terminado.',
-    tagline: 'Técnica actual, resultado limpio.',
-    specialties: ['Corte', 'Estilo'],
+    bio: 'Une técnica actual con un trato cercano. Escucha tus ideas y trabaja con cuidado para dejar un resultado limpio, ordenado y a tu medida.',
+    tagline: 'Trato cercano y resultado limpio.',
+    specialties: [],
     photoUrl: '/barbers/juan-ochoa.png',
     order: 2,
   },
   {
     name: 'Luis Cárdenas',
     slug: 'luis-cardenas',
-    bio: 'Barbero de equipo con trayectoria y presencia profesional. Cuida el orden, la higiene y la experiencia completa del servicio. Cada cliente recibe atención dedicada de principio a fin.',
-    tagline: 'Experiencia completa, de principio a fin.',
-    specialties: ['Combo', 'Asesoría'],
+    bio: 'Ofrece un servicio profesional y amable. Cuida el orden, la higiene y tu comodidad para que cada visita se sienta completa de principio a fin.',
+    tagline: 'Atención dedicada de principio a fin.',
+    specialties: [],
     photoUrl: '/barbers/luis-cardenas.png',
     order: 3,
   },
   {
     name: 'Santiago Bedoya',
     slug: 'santiago-bedoya',
-    bio: 'Precisión en barba, contornos y acabados finales. Paciente, meticuloso y enfocado en el detalle que marca la diferencia. Su prioridad es que te vayas satisfecho y con un look pulido.',
-    tagline: 'Barba y contornos de precisión.',
-    specialties: ['Barba', 'Perfilado'],
+    bio: 'Trabaja con paciencia y buen detalle. Se concentra en que te sientas a gusto y salgas satisfecho, con un look pulido y una conversación amable.',
+    tagline: 'Cercanía, detalle y acabado pulido.',
+    specialties: [],
     photoUrl: '/barbers/santiago-bedoya.png',
     order: 4,
   },
@@ -56,15 +60,14 @@ export function resolveBarberTagline(slug: string, dbBio?: string | null): strin
     const first = dbBio.split(/[.!?]/)[0]?.trim();
     if (first && first.length <= 72) return `${first}.`;
   }
-  return 'Barbero profesional GoBarbery.';
+  return 'Profesional del equipo GoBarbery.';
 }
 
-/** Texto de perfil: prioriza catálogo si la BD tiene bio corta o vacía */
+/** Texto de perfil: el catálogo es la fuente canónica de tono y equidad */
 export function resolveBarberBio(slug: string, dbBio?: string | null): string {
   const fromCatalog = BUSINESS_BARBERS.find((b) => b.slug === slug)?.bio;
-  if (!dbBio?.trim()) return fromCatalog ?? '';
-  if (dbBio.length < 80 && fromCatalog) return fromCatalog;
-  return dbBio;
+  if (fromCatalog) return fromCatalog;
+  return dbBio?.trim() ?? '';
 }
 
 export function resolveBarberSpecialties(slug: string): string[] {

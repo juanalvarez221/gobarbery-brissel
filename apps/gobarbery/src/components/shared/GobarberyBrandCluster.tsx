@@ -3,12 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { GOBARBERY_BRAND_LAYOUT_ID, GOBARBERY_LOGO } from '@/lib/brand-assets';
 import { cn } from '@/lib/utils';
-
-const LOGO_SRC = {
-  hero: '/branding/logo-mark-hero.png',
-  compact: '/branding/logo-mark-silver.png',
-} as const;
 
 type GobarberyBrandClusterProps = {
   size?: 'hero' | 'compact';
@@ -16,7 +12,15 @@ type GobarberyBrandClusterProps = {
   className?: string;
   logoOnly?: boolean;
   showWordmark?: boolean;
-  layoutId?: string;
+  /** Si true, este mark es el destino del morph de scroll (navbar) */
+  sharedMark?: boolean;
+};
+
+const LAYOUT_SPRING = {
+  type: 'spring' as const,
+  stiffness: 320,
+  damping: 34,
+  mass: 0.85,
 };
 
 export function GobarberyBrandCluster({
@@ -25,36 +29,43 @@ export function GobarberyBrandCluster({
   className,
   logoOnly = false,
   showWordmark = true,
-  layoutId,
+  sharedMark = false,
 }: GobarberyBrandClusterProps) {
   const isHero = size === 'hero';
   const isCompact = size === 'compact';
 
   const logoSizes = cn(
     'relative shrink-0',
-    isHero && (logoOnly ? 'h-44 w-44 sm:h-56 sm:w-56 md:h-72 md:w-72 lg:h-80 lg:w-80' : 'h-28 w-28 sm:h-36 sm:w-36'),
-    isCompact && 'h-9 w-9 md:h-10 md:w-10',
+    isHero &&
+      (logoOnly
+        ? 'h-40 w-52 sm:h-52 sm:w-72 md:h-64 md:w-[22rem] lg:h-72 lg:w-[26rem]'
+        : 'h-24 w-32 sm:h-32 sm:w-44'),
+    isCompact && 'h-8 w-11 md:h-9 md:w-12',
   );
 
   const logoInner = (
     <Image
-      src={isHero ? LOGO_SRC.hero : LOGO_SRC.compact}
+      src={GOBARBERY_LOGO}
       alt="GOBARBERY"
       fill
-      priority={isHero}
-      className="object-contain"
+      priority={isHero || sharedMark}
+      className="object-contain object-center drop-shadow-[0_0_18px_rgba(255,255,255,0.22)]"
       sizes={
         isHero
           ? logoOnly
-            ? '(max-width: 640px) 176px, (max-width: 1024px) 224px, 320px'
-            : '(max-width: 640px) 112px, 144px'
-          : '40px'
+            ? '(max-width: 640px) 208px, (max-width: 1024px) 288px, 416px'
+            : '(max-width: 640px) 128px, 176px'
+          : '48px'
       }
     />
   );
 
-  const logo = layoutId ? (
-    <motion.div layoutId={layoutId} className={logoSizes}>
+  const logo = sharedMark ? (
+    <motion.div
+      layoutId={GOBARBERY_BRAND_LAYOUT_ID}
+      transition={LAYOUT_SPRING}
+      className={logoSizes}
+    >
       {logoInner}
     </motion.div>
   ) : (
@@ -66,7 +77,7 @@ export function GobarberyBrandCluster({
       className={cn(
         'flex items-center',
         isHero && 'flex-col gap-5',
-        isCompact && 'flex-row-reverse gap-2.5',
+        isCompact && !logoOnly && 'flex-row-reverse gap-2.5',
         className,
       )}
     >
@@ -92,7 +103,8 @@ export function GobarberyBrandCluster({
   return (
     <Link
       href="/"
-      className="group inline-flex outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
+      className="group inline-flex outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-foreground/30"
+      aria-label="GoBarbery — inicio"
     >
       {content}
     </Link>

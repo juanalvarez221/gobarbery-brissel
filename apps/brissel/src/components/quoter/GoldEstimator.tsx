@@ -50,10 +50,10 @@ export function GoldEstimator({ showTitle = true, compact = false }: GoldEstimat
         {showTitle && (
           <div className="section-editorial mb-10 sm:mb-14">
             <p className="ui-label text-champagne/80">Cotizador inteligente</p>
-            <h2 className="font-display mt-4 text-2xl sm:text-3xl md:text-4xl">
+            <h2 className="font-display mt-4 text-2xl font-black sm:text-3xl md:text-4xl">
               Valor en tiempo real
             </h2>
-            <p className="mx-auto mt-4 max-w-lg font-body text-sm leading-relaxed text-pearl-muted sm:text-base">
+            <p className="mx-auto mt-4 max-w-lg font-body text-sm font-light leading-relaxed text-pearl-muted sm:text-base">
               Precisión matemática respaldada por cotizaciones de mercado actualizadas.
             </p>
             <BrandSeparator className="mt-8" />
@@ -125,7 +125,7 @@ export function GoldEstimator({ showTitle = true, compact = false }: GoldEstimat
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/cotizar/detalles" className="btn-champagne w-full text-center sm:w-auto">
+            <Link href="/cotizar" className="btn-primary w-full text-center sm:w-auto">
               Vender mi oro
             </Link>
             <Link

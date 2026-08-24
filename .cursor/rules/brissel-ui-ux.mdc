@@ -1,0 +1,46 @@
+---
+description: Brissel Joyería UI/UX — design system enforcement
+globs:
+  - apps/brissel/**/*
+alwaysApply: false
+---
+
+# Brissel UI/UX — Reglas obligatorias
+
+Antes de cualquier tarea visual en `apps/brissel`, leer en este orden:
+
+1. `design-system/brissel/MASTER.md` (sección **BRAND OVERRIDE — OBLIGATORIO** primero)
+2. `design-system/brissel/pages/[slug].md` si existe para la página
+3. Funcionalidades reales en código (no inventar productos, pagos, WhatsApp, auth)
+4. Logo real: `apps/brissel/public/brand/brissel-logo.png` → `/brand/brissel-logo.png`
+
+## Motor UI UX Pro Max
+
+- Skill: `.cursor/skills/ui-ux-pro-max/SKILL.md`
+- Comando: `py -3 .cursor/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system -p "Brissel Joyería"`
+- Salida cruda: `design-system/brissel/research/engine-output.md` — **solo evidencia**
+
+## Prohibido explícitamente
+
+- Usar `design-system/brissel-joyería/` o cualquier MASTER distinto al canónico
+- Usar `research/engine-output.md` como fuente de implementación
+- Inventar productos, precios, certificados o reseñas
+- Inventar datos comerciales no presentes en backend/código
+- Paleta negro + dorado genérico (`#FFD700`, `#CA8A04`, fondos `#FAFAF9`)
+- Liquid Glass, glassmorphism omnipresente, apariencia SaaS o plantilla Shopify
+- Exceso de tarjetas, botones gigantes, border-radius pill
+- Efectos sin propósito: shimmer, partículas, parallax, pulse infinito
+- Emojis como iconos funcionales
+- Copy vacío: "lujo", "exclusivo", "premium" repetidos
+
+## Identidad
+
+Grafito + marfil + platino. Champagne ≤ 5% UI. Editorial, serena, artesanal, confiable.
+
+## Tipografía
+
+Playfair Display Black (display) + Montserrat Light / Regular (funcional). Medium solo en UI caps. Display no en UI densa.
+
+## Forma y movimiento
+
+Radios 0. Bordes finos. Sombras discretas. Feedback 120–180ms, UI 180–280ms, editorial 300–500ms max una reveal por sección. `prefers-reduced-motion` obligatorio.

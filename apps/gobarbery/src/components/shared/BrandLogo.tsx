@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { GOBARBERY_LOGO, GOBARBERY_LOGO_MARKS, GOBARBERY_LOGO_ON_LIGHT } from '@/lib/brand-assets';
 import { cn } from '@/lib/utils';
 
 type BrandLogoProps = {
@@ -11,10 +12,10 @@ type BrandLogoProps = {
 };
 
 const LOGO_SRC = {
-  'mark-black': '/branding/logo-mark-black.png',
-  'mark-silver': '/branding/logo-mark-silver.png',
-  'mark-hero': '/branding/logo-mark-hero.png',
-  full: '/branding/logo-mark-hero.png',
+  'mark-black': GOBARBERY_LOGO_ON_LIGHT,
+  'mark-silver': GOBARBERY_LOGO_MARKS.silver,
+  'mark-hero': GOBARBERY_LOGO_MARKS.hero,
+  full: GOBARBERY_LOGO,
 } as const;
 
 const LOGO_SIZE = {
@@ -25,7 +26,7 @@ const LOGO_SIZE = {
 } as const;
 
 export function BrandLogo({
-  variant = 'mark-black',
+  variant = 'mark-silver',
   href = '/',
   linked = true,
   className,
@@ -48,7 +49,14 @@ export function BrandLogo({
   }
 
   return (
-    <Link href={href} className={cn('inline-flex items-center transition-opacity hover:opacity-90', className)}>
+    <Link
+      href={href}
+      className={cn(
+        'inline-flex items-center transition-opacity duration-200 hover:opacity-90',
+        className,
+      )}
+      aria-label="GoBarbery — inicio"
+    >
       {image}
     </Link>
   );

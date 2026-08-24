@@ -1,8 +1,13 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useRef } from 'react';
 import { formatCurrency } from '@repo/utils';
+import { BRISSel_EASE, DURATION, registerGsapPlugins } from '@/lib/gsap/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 type Product = {
   id: string;
@@ -10,26 +15,92 @@ type Product = {
   slug: string;
   price: number;
   shortDescription?: string | null;
+  images?: { url: string; alt?: string | null }[] | null;
 };
 
-export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+export function ProductCard({ product }: { product: Product; index?: number }) {
+  const image = product.images?.[0];
+  const reducedMotion = useReducedMotion();
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      const card = cardRef.current;
+      const imageWrap = imageRef.current;
+      if (!card || !imageWrap || reducedMotion) return;
+
+      const onEnter = () => {
+        gsap.to(imageWrap, {
+          scale: 1.04,
+          duration: DURATION.ui,
+          ease: BRISSel_EASE,
+          overwrite: 'auto',
+        });
+      };
+      const onLeave = () => {
+        gsap.to(imageWrap, {
+          scale: 1,
+          duration: DURATION.feedback,
+          ease: BRISSel_EASE,
+          overwrite: 'auto',
+        });
+      };
+
+      card.addEventListener('mouseenter', onEnter);
+      card.addEventListener('mouseleave', onLeave);
+      card.addEventListener('focus', onEnter);
+      card.addEventListener('blur', onLeave);
+
+      return () => {
+        card.removeEventListener('mouseenter', onEnter);
+        card.removeEventListener('mouseleave', onLeave);
+        card.removeEventListener('focus', onEnter);
+        card.removeEventListener('blur', onLeave);
+      };
+    },
+    { scope: cardRef, dependencies: [reducedMotion] },
+  );
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.06, duration: 0.6 }}
+    <Link
+      ref={cardRef}
+      data-product-card
+      href={`/catalogo/${product.slug}`}
+      className="group block border border-[var(--brissel-border-subtle)] bg-graphite-800 transition-[border-color] duration-ui ease-editorial hover:border-[var(--brissel-border-strong)]"
     >
-      <Link href={`/catalogo/${product.slug}`} className="card-luxury group block">
-        <div className="aspect-square bg-slate-light/40 transition-transform duration-700 group-hover:scale-[1.02]" />
-        <div className="p-5">
-          <h3 className="font-display text-lg">{product.name}</h3>
-          {product.shortDescription && (
-            <p className="mt-2 line-clamp-2 font-body text-sm text-muted">{product.shortDescription}</p>
-          )}
-          <p className="price-display mt-3 text-champagne">{formatCurrency(product.price, 'es-CO', 'COP')}</p>
-        </div>
-      </Link>
-    </motion.div>
+      <div
+        ref={imageRef}
+        className="relative aspect-square overflow-hidden bg-graphite-900 will-change-transform"
+      >
+        {image?.url ? (
+          <Image
+            src={image.url}
+            alt={image.alt || product.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
+            className="object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-mineral-texture" aria-hidden />
+        )}
+      </div>
+      <div className="p-3 sm:p-3.5">
+        <h3 className="font-display text-[0.95rem] font-black leading-snug text-ivory sm:text-base">
+          {product.name}
+        </h3>
+        {product.shortDescription ? (
+          <p className="mt-1 line-clamp-2 font-body text-[0.7rem] font-light leading-relaxed text-pearl">
+            {product.shortDescription}
+          </p>
+        ) : null}
+        <p className="price-display mt-2 text-xs text-champagne sm:text-sm">
+          {product.price > 0
+            ? formatCurrency(product.price, 'es-CO', 'COP')
+            : 'Consultar precio'}
+        </p>
+      </div>
+    </Link>
   );
 }

@@ -7,6 +7,7 @@ type GoldButtonProps = {
   className?: string;
   variant?: 'solid' | 'outline';
   type?: 'button' | 'submit';
+  form?: string;
   disabled?: boolean;
   onClick?: () => void;
 };
@@ -17,6 +18,7 @@ export function GoldButton({
   className,
   variant = 'solid',
   type = 'button',
+  form,
   disabled,
   onClick,
 }: GoldButtonProps) {
@@ -26,7 +28,7 @@ export function GoldButton({
     className,
   );
 
-  if (href) {
+  if (href && !disabled) {
     return (
       <Link href={href} className={styles}>
         {children}
@@ -34,8 +36,16 @@ export function GoldButton({
     );
   }
 
+  if (href && disabled) {
+    return (
+      <span className={styles} aria-disabled="true">
+        {children}
+      </span>
+    );
+  }
+
   return (
-    <button type={type} className={styles} disabled={disabled} onClick={onClick}>
+    <button type={type} form={form} className={styles} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );

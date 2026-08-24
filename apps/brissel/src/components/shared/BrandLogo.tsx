@@ -1,75 +1,56 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { cn } from '@repo/utils';
 
 type BrandLogoProps = {
   href?: string;
   linked?: boolean;
   className?: string;
-  imageClassName?: string;
-  variant?: 'default' | 'hero';
+  variant?: 'header' | 'hero' | 'footer';
 };
 
-function BrisselMark({
-  variant = 'default',
+/** Transparent brand mark — ivory on clear (no baked background). */
+const LOGO_PATH = '/brand/brissel-logo.png';
+const LOGO_WIDTH = 977;
+const LOGO_HEIGHT = 624;
+
+const VARIANT = {
+  header: {
+    sizes: '(max-width: 640px) 108px, 128px',
+    className: 'h-10 w-auto sm:h-11',
+    priority: true,
+  },
+  hero: {
+    sizes: '(max-width: 640px) 140px, 168px',
+    className: 'h-auto w-[8.75rem] sm:w-[10.5rem]',
+    priority: true,
+  },
+  footer: {
+    sizes: '(max-width: 640px) 160px, 200px',
+    className: 'mx-auto h-auto w-[10rem] sm:w-[12.5rem]',
+    priority: false,
+  },
+} as const;
+
+function LogoMark({
+  variant,
   className,
 }: {
-  variant?: 'default' | 'hero';
+  variant: keyof typeof VARIANT;
   className?: string;
 }) {
-  const isHero = variant === 'hero';
+  const config = VARIANT[variant];
 
   return (
-    <div
-      className={cn(
-        'flex flex-col items-center text-center',
-        isHero ? 'gap-4' : 'gap-1.5',
-        className,
-      )}
-      aria-label="Brissel Joyería"
-    >
-      <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            'relative flex shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-champagne/10',
-            isHero ? 'h-12 w-12 sm:h-14 sm:w-14' : 'h-8 w-8',
-          )}
-        >
-          <span className={cn('font-display text-champagne', isHero ? 'text-lg' : 'text-xs')}>
-            ☉
-          </span>
-        </span>
-        <div className="flex flex-col items-start gap-1">
-          <span
-            className={cn(
-              'font-display leading-none tracking-editorial text-pearl',
-              isHero ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-base sm:text-lg',
-            )}
-          >
-            Brissel
-          </span>
-          <span
-            className={cn(
-              'font-accent tracking-luxury text-champagne/90',
-              isHero ? 'text-[10px] sm:text-xs' : 'text-[8px] sm:text-[9px]',
-            )}
-          >
-            Joyería de autor
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-1.5" aria-hidden>
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className={cn(
-              'rounded-full border border-champagne/50 bg-champagne/20',
-              isHero ? 'h-1.5 w-1.5' : 'h-1 w-1',
-            )}
-          />
-        ))}
-      </div>
-    </div>
+    <Image
+      src={LOGO_PATH}
+      alt="Brissel Joyería"
+      width={LOGO_WIDTH}
+      height={LOGO_HEIGHT}
+      priority={config.priority}
+      sizes={config.sizes}
+      className={cn(config.className, className)}
+    />
   );
 }
 
@@ -77,18 +58,26 @@ export function BrandLogo({
   href = '/',
   linked = true,
   className,
-  imageClassName,
-  variant = 'default',
+  variant = 'header',
 }: BrandLogoProps) {
-  const mark = <BrisselMark variant={variant} className={imageClassName} />;
+  const content = <LogoMark variant={variant} />;
 
   if (!linked) {
-    return <div className={className}>{mark}</div>;
+    return <div className={cn('inline-flex items-center', className)}>{content}</div>;
   }
 
   return (
-    <Link href={href} className={cn('inline-flex items-center transition-opacity hover:opacity-90', className)}>
-      {mark}
+    <Link
+      href={href}
+      className={cn(
+        'inline-flex shrink-0 items-center transition-opacity duration-feedback ease-editorial hover:opacity-90 focus-visible:outline-offset-4',
+        className,
+      )}
+      aria-label="Brissel Joyería — inicio"
+    >
+      {content}
     </Link>
   );
 }
+
+export { LOGO_PATH, LOGO_WIDTH, LOGO_HEIGHT };

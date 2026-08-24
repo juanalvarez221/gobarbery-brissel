@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { Cinzel, Inter, Montserrat } from 'next/font/google';
+import { Montserrat, Playfair_Display } from 'next/font/google';
 import { TRPCProvider } from '@/lib/trpc/provider';
+import { SkipLink } from '@/components/shared/SkipLink';
 import './globals.css';
 
-const cinzel = Cinzel({
+const playfair = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-cinzel',
+  weight: ['700', '900'],
+  variable: '--font-playfair',
   display: 'swap',
 });
 
@@ -17,26 +18,20 @@ const montserrat = Montserrat({
   display: 'swap',
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: {
     default: 'Brissel Joyería',
     template: '%s | Brissel Joyería',
   },
   description:
-    'Joyería de lujo, e-commerce y cotizador inteligente de oro en tiempo real. Herencia, precisión y confianza.',
+    'Joyería de autor con catálogo de piezas en oro, plata y platino, y cotizador de metales con referencia de mercado en COP.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${cinzel.variable} ${montserrat.variable} ${inter.variable}`}>
-      <body className="bg-slate-deep text-pearl antialiased">
+    <html lang="es" className={`${playfair.variable} ${montserrat.variable}`}>
+      <body className="bg-graphite-950 font-body font-light text-ivory antialiased">
+        <SkipLink />
         <TRPCProvider>{children}</TRPCProvider>
       </body>
     </html>

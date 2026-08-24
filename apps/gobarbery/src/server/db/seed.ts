@@ -166,9 +166,11 @@ async function seed() {
   }
 
   const demoDrinks = [
-    { name: 'Agua mineral', sku: 'DRK-AGUA-001', priceCents: pesosToCents(5_000) },
-    { name: 'Cerveza artesanal', sku: 'DRK-CERV-001', priceCents: pesosToCents(12_000) },
-    { name: 'Café espresso', sku: 'DRK-CAFE-001', priceCents: pesosToCents(8_000) },
+    { name: 'Pilsen', sku: 'DRK-PILSEN-001', priceCents: pesosToCents(3_500) },
+    { name: 'Águila', sku: 'DRK-AGUILA-001', priceCents: pesosToCents(3_600) },
+    { name: 'Águila Light', sku: 'DRK-AGUILA-LIGHT-001', priceCents: pesosToCents(3_800) },
+    { name: 'Poker', sku: 'DRK-POKER-001', priceCents: pesosToCents(3_600) },
+    { name: 'Agua Cristal', sku: 'DRK-CRISTAL-001', priceCents: pesosToCents(2_500) },
   ];
   for (const drink of demoDrinks) {
     const match = await db.query.products.findFirst({

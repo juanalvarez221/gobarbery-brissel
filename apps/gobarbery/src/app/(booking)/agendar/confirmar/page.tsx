@@ -1,5 +1,5 @@
 import { BookingForm } from '@/components/booking/BookingForm';
-import { BookingSummary } from '@/components/booking/BookingSummary';
+import { BookingRouteGuard } from '@/components/booking/BookingRouteGuard';
 
 export const metadata = {
   title: 'Confirmar cita',
@@ -7,18 +7,18 @@ export const metadata = {
 
 export default function AgendarConfirmarPage() {
   return (
-    <div className="mx-auto max-w-5xl">
-      <p className="section-eyebrow mb-3">Reserva</p>
-      <h1 className="section-title mb-2">Confirma tu cita</h1>
-      <p className="text-muted mb-10">Paso 4 de 4</p>
-      <div className="grid gap-12 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <BookingForm />
-        </div>
-        <div className="lg:col-span-2">
-          <BookingSummary />
-        </div>
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-6 max-w-2xl sm:mb-8 lg:mb-10">
+        <p className="section-eyebrow mb-2">Reserva</p>
+        <h1 className="section-title mb-2">Confirma tu cita</h1>
+        <p className="text-sm leading-relaxed text-muted">
+          Revisa el resumen y personaliza tu visita.
+        </p>
       </div>
+
+      <BookingRouteGuard>
+        <BookingForm />
+      </BookingRouteGuard>
     </div>
   );
 }

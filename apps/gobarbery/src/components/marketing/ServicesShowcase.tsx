@@ -69,23 +69,27 @@ function groupByCategory(items: ServiceItem[]) {
 type Props = {
   showTitle?: boolean;
   showFooterCta?: boolean;
+  showDescriptions?: boolean;
 };
 
-export function ServicesShowcase({ showTitle = true, showFooterCta = true }: Props) {
+export function ServicesShowcase({
+  showTitle = true,
+  showFooterCta = true,
+  showDescriptions = false,
+}: Props) {
   const { data: services } = trpc.services.list.useQuery(undefined, { retry: false });
   const items = services?.length ? services : FALLBACK_SERVICES;
-
   const categories = useMemo(() => groupByCategory(items), [items]);
   const totalCount = items.length;
-  const popularCount = items.filter((s) => s.isPopular).length;
 
   return (
     <section
+      data-marketing-section="servicios"
       className={cn(
         'relative overflow-hidden',
         showTitle
-          ? 'border-y border-border bg-graphite px-4 py-10 sm:px-6 sm:py-12 lg:py-14'
-          : 'bg-graphite',
+          ? 'border-y border-border bg-surface px-4 py-10 sm:px-6 sm:py-12 lg:py-14'
+          : 'bg-surface',
       )}
       id="servicios"
     >
@@ -103,21 +107,38 @@ export function ServicesShowcase({ showTitle = true, showFooterCta = true }: Pro
           />
         )}
 
-        <div className="mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-between">
-          <p className="ui-label text-muted">
-            {totalCount} servicios · atención personalizada
-          </p>
-          {popularCount > 0 && (
-            <p className="ui-label text-platinum">{popularCount} más solicitados</p>
-          )}
-        </div>
+        <Stagger>
+          <StaggerItem>
+            <div className="overflow-hidden border border-border bg-black shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="flex items-center justify-between gap-4 border-b border-border bg-black px-4 py-3 sm:px-5">
+                <p className="ui-label text-platinum">Menú de servicios</p>
+                <p className="font-mono text-xs tabular-nums text-muted">{totalCount} ítems</p>
+              </div>
 
-        <Stagger className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-          {categories.map(({ category, services: categoryServices }) => (
-            <StaggerItem key={category}>
-              <CategoryPanel category={category} services={categoryServices} />
-            </StaggerItem>
-          ))}
+              {categories.map(({ category, services: categoryServices }, index) => (
+                <div key={category}>
+                  {index > 0 && <div className="h-px bg-border" aria-hidden />}
+
+                  <div className="flex items-center justify-between gap-3 border-b border-border/80 bg-black px-4 py-2.5 sm:px-5">
+                    <h3 className="ui-label text-foreground">{category}</h3>
+                    <span className="font-mono text-[10px] tabular-nums text-muted">
+                      {categoryServices.length}
+                    </span>
+                  </div>
+
+                  <ul className="divide-y divide-border/70">
+                    {categoryServices.map((service) => (
+                      <ServiceRow
+                        key={service.id}
+                        service={service}
+                        showDescription={showDescriptions}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </StaggerItem>
         </Stagger>
 
         {showFooterCta && (
@@ -125,8 +146,8 @@ export function ServicesShowcase({ showTitle = true, showFooterCta = true }: Pro
             <GoldButton href="/agendar" className="w-full px-6 py-2.5 sm:w-auto">
               Agendar cita
             </GoldButton>
-            <GoldButton href="/servicios" variant="outline" className="w-full px-6 py-2.5 sm:w-auto">
-              Ver catálogo completo
+            <GoldButton href="/#profesionales" variant="outline" className="w-full px-6 py-2.5 sm:w-auto">
+              Conoce al equipo
             </GoldButton>
           </div>
         )}
@@ -135,77 +156,45 @@ export function ServicesShowcase({ showTitle = true, showFooterCta = true }: Pro
   );
 }
 
-function CategoryPanel({
-  category,
-  services,
+function ServiceRow({
+  service,
+  showDescription,
 }: {
-  category: string;
-  services: ServiceItem[];
+  service: ServiceItem;
+  showDescription: boolean;
 }) {
-  return (
-    <div className="border border-border bg-black/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5 sm:px-4">
-        <h3 className="ui-label text-platinum">{category}</h3>
-        <span className="ui-label text-muted">{services.length}</span>
-      </div>
-
-      <ul className="divide-y divide-border/80">
-        {services.map((service) => (
-          <ServiceRow key={service.id} service={service} />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ServiceRow({ service }: { service: ServiceItem }) {
   return (
     <li>
       <Link
         href="/agendar"
-        className="group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-white/[0.03] sm:gap-3 sm:px-4 sm:py-3"
+        className="group grid grid-cols-[auto_1fr_auto] items-center gap-3 bg-black px-4 py-3 transition-colors hover:bg-white/[0.03] sm:gap-4 sm:px-5 sm:py-3.5"
       >
-        <ServiceIcon
-          name={service.name}
-          category={service.category}
-          className="h-8 w-8 [&_svg]:h-3.5 [&_svg]:w-3.5"
-        />
+        <ServiceIcon name={service.name} category={service.category} size="lg" />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="font-heading text-[11px] leading-tight text-foreground transition-colors group-hover:text-platinum-light sm:text-xs">
-                  {formatServiceName(service.name)}
-                </span>
-                {service.isPopular && (
-                  <span className="ui-label border border-white/10 px-1.5 py-px text-[9px] text-platinum">
-                    Top
-                  </span>
-                )}
-              </div>
-              {service.description && (
-                <p className="mt-0.5 line-clamp-1 text-[11px] leading-snug text-muted sm:text-xs">
-                  {service.description}
-                </p>
-              )}
-            </div>
-
-            <div className="shrink-0 text-right">
-              <p className="font-mono text-xs text-foreground sm:text-sm">
-                {formatCurrency(service.price, 'es-CO', 'COP')}
-              </p>
-              <p className="ui-label mt-0.5 text-[9px] text-muted">{service.durationMinutes} min</p>
-            </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-heading text-sm leading-snug text-foreground transition-colors group-hover:text-platinum-light sm:text-base">
+              {formatServiceName(service.name)}
+            </span>
+            {service.isPopular && (
+              <span className="ui-label border border-white/15 px-1.5 py-px text-[9px] text-platinum">
+                Top
+              </span>
+            )}
           </div>
+          {showDescription && service.description && (
+            <p className="mt-0.5 line-clamp-1 text-xs text-muted">{service.description}</p>
+          )}
         </div>
 
-        <span
-          className="ui-label hidden shrink-0 text-platinum opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 sm:inline"
-          aria-hidden
-        >
-          →
-        </span>
+        <div className="shrink-0 text-right">
+          <p className="font-mono text-sm tabular-nums text-foreground sm:text-base">
+            {formatCurrency(service.price, 'es-CO', 'COP')}
+          </p>
+          <p className="ui-label mt-0.5 text-[9px] tabular-nums text-muted">
+            {service.durationMinutes} min
+          </p>
+        </div>
       </Link>
     </li>
   );

@@ -45,17 +45,17 @@ export function WaitlistJoin() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Tu nombre"
-          className="w-full border border-border bg-carbon px-3 py-2 text-sm text-foreground outline-none focus:border-gold"
+          className="min-h-11 w-full border border-border bg-carbon px-3 py-3 text-sm text-foreground outline-none focus:border-gold"
         />
         <input
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="WhatsApp / teléfono"
-          className="w-full border border-border bg-carbon px-3 py-2 text-sm text-foreground outline-none focus:border-gold"
+          className="min-h-11 w-full border border-border bg-carbon px-3 py-3 text-sm text-foreground outline-none focus:border-gold"
         />
         <GoldButton
           type="button"
-          className="w-full px-4 py-2.5 text-[10px]"
+          className="w-full px-4 text-[10px]"
           disabled={join.isPending || name.length < 2 || phone.length < 8}
           onClick={() =>
             join.mutate({

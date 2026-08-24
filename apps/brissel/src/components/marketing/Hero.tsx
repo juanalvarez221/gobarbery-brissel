@@ -1,44 +1,164 @@
+'use client';
+
 import Link from 'next/link';
-import { BrandLogo } from '@/components/shared/BrandLogo';
-import { BrandSeparator } from '@/components/shared/BrandSeparator';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useEffect, useRef } from 'react';
+import { BRISSel_EASE, DURATION, registerGsapPlugins, setRevealVisible } from '@/lib/gsap/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+
+const HERO_VIDEO_SRC = '/brand/fondo-banner-brissel.mp4';
 
 export function Hero() {
+  const reducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const section = sectionRef.current;
+    if (!video || !section) return;
+
+    if (reducedMotion) {
+      video.pause();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void video.play().catch(() => {
+            /* Autoplay blocked — muted + playsInline covers most browsers */
+          });
+          return;
+        }
+        video.pause();
+      },
+      { threshold: 0.15, rootMargin: '0px' },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      const root = contentRef.current;
+      if (!root) return;
+
+      const lines = root.querySelectorAll('[data-hero-line]');
+      const rule = root.querySelector('[data-hero-rule]');
+      const body = root.querySelector('[data-hero-body]');
+      const ctas = root.querySelectorAll('[data-hero-cta]');
+      const video = videoRef.current;
+
+      if (reducedMotion) {
+        setRevealVisible([...lines, rule, body, ...ctas].filter(Boolean));
+        if (video) gsap.set(video, { opacity: 1 });
+        return;
+      }
+
+      gsap.set(lines, { opacity: 0, y: 32 });
+      gsap.set(rule, { scaleX: 0, transformOrigin: 'left center' });
+      gsap.set(body, { opacity: 0, y: 18 });
+      gsap.set(ctas, { opacity: 0, y: 14 });
+      if (video) gsap.set(video, { opacity: 0 });
+
+      const tl = gsap.timeline({ defaults: { ease: BRISSel_EASE } });
+
+      if (video) {
+        tl.to(video, { opacity: 1, duration: DURATION.editorialSlow }, 0);
+      }
+
+      tl.to(lines, {
+        opacity: 1,
+        y: 0,
+        duration: DURATION.hero,
+        stagger: 0.14,
+      }, video ? 0.08 : 0)
+        .to(rule, { scaleX: 1, duration: 0.42 }, '-=0.35')
+        .to(body, { opacity: 1, y: 0, duration: DURATION.editorial }, '-=0.28')
+        .to(ctas, { opacity: 1, y: 0, duration: DURATION.ui, stagger: 0.09 }, '-=0.22');
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] },
+  );
+
   return (
-    <section className="relative min-h-[92vh] overflow-hidden bg-slate-texture text-pearl">
+    <section
+      ref={sectionRef}
+      aria-labelledby="hero-heading"
+      className="relative -mt-16 h-svh w-full overflow-hidden bg-graphite-900 text-ivory sm:-mt-[4.5rem]"
+    >
+      <div className="absolute inset-0 h-full w-full bg-mineral-texture" aria-hidden />
+
+      {!reducedMotion ? (
+        <video
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden
+          tabIndex={-1}
+        >
+          <source src={HERO_VIDEO_SRC} type="video/mp4" />
+        </video>
+      ) : null}
+
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-graphite-950/55" />
       <div
-        className="pointer-events-none absolute inset-0 opacity-40"
         aria-hidden
-        style={{
-          background:
-            'radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.12), transparent 55%)',
-        }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-graphite-950/90 via-graphite-950/50 to-transparent sm:h-44"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-graphite-950/92 via-graphite-950/70 to-graphite-950/35 sm:via-graphite-950/60 sm:to-graphite-950/25"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-graphite-950 via-graphite-950/70 to-transparent sm:h-40"
       />
 
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-28">
-        <BrandLogo linked={false} variant="hero" imageClassName="scale-100" />
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-wide items-center px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28 lg:px-8 lg:pb-16 lg:pt-32">
+        <div ref={contentRef} className="max-w-xl">
+          <h1
+            id="hero-heading"
+            className="font-display max-w-[11em] text-display-xl font-black leading-[1.06] tracking-[-0.02em] text-ivory"
+          >
+            <span data-hero-line className="block">
+              La joya que buscas.
+            </span>
+            <span data-hero-line className="block">
+              El oro que te compramos.
+            </span>
+          </h1>
 
-        <BrandSeparator className="my-10" />
+          <div
+            data-hero-rule
+            aria-hidden
+            className="mt-7 h-px w-12 bg-platinum/55 sm:mt-8"
+          />
 
-        <p className="font-accent text-[10px] tracking-luxury text-champagne sm:text-xs">
-          Joyería de autor
-        </p>
+          <p
+            data-hero-body
+            className="mt-7 max-w-md font-body text-body-md font-light leading-relaxed text-pearl sm:mt-8 sm:text-body-lg"
+          >
+            Elige una pieza del catálogo o cotiza tus joyas con referencia de mercado en pesos
+            colombianos. En Brissel también compramos oro.
+          </p>
 
-        <h1 className="font-display mx-auto mt-6 max-w-3xl text-3xl leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
-          Herencia, lujo y precisión
-        </h1>
-
-        <p className="mx-auto mt-8 max-w-xl font-body text-sm leading-relaxed text-pearl-muted sm:text-base">
-          Piezas que realzan tu imagen con artesanía excepcional y un cotizador de metales en tiempo
-          real, transparente y confiable.
-        </p>
-
-        <div className="mt-12 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link href="/catalogo" className="btn-champagne w-full sm:w-auto">
-            Ver catálogo
-          </Link>
-          <Link href="#cotizador" className="btn-outline-pearl w-full sm:w-auto">
-            Cotizar mi joya
-          </Link>
+          <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
+            <Link data-hero-cta href="/catalogo" className="btn-secondary w-full sm:w-auto">
+              Ver catálogo
+            </Link>
+            <Link data-hero-cta href="/cotizar" className="btn-primary w-full sm:w-auto">
+              Cotizar tus joyas
+            </Link>
+          </div>
         </div>
       </div>
     </section>

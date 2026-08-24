@@ -6,8 +6,8 @@ import { BarberProfileModal, type BarberProfile } from '@/components/marketing/B
 import { SectionHeader } from '@/components/motion/SectionHeader';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
 import { GraphiteLightningFx } from '@/components/motion/GraphiteLightningFx';
+import { BUSINESS_BARBERS, resolveBarberPhoto, TEAM_TRAINING_NOTE } from '@/lib/barbers-catalog';
 import { BRAND_COPY } from '@/lib/brand-copy';
-import { BUSINESS_BARBERS, resolveBarberPhoto } from '@/lib/barbers-catalog';
 import { trpc } from '@/lib/trpc/client';
 
 const FALLBACK_BARBERS = BUSINESS_BARBERS.map((barber, index) => ({
@@ -28,10 +28,11 @@ export function BarbersGrid({ showTitle = true }: Props) {
   return (
     <>
       <section
+        data-marketing-section="profesionales"
         className={
           showTitle
-            ? 'relative overflow-hidden border-y border-border bg-graphite px-4 py-12 sm:px-6 sm:py-16'
-            : 'relative overflow-hidden bg-graphite'
+            ? 'relative overflow-hidden border-y border-border bg-surface-raised px-4 py-12 sm:px-6 sm:py-16'
+            : 'relative overflow-hidden bg-surface-raised'
         }
         id="profesionales"
       >
@@ -42,7 +43,7 @@ export function BarbersGrid({ showTitle = true }: Props) {
               className="mb-8 sm:mb-10"
               align="center"
               eyebrow="Equipo"
-              title="Nuestros profesionales"
+              title="Profesionales"
               description={BRAND_COPY.professionalsIntro}
             />
           )}
@@ -53,28 +54,32 @@ export function BarbersGrid({ showTitle = true }: Props) {
 
               return (
                 <StaggerItem key={barber.id}>
-                  <article className="card-elegant group overflow-hidden">
-                    <div className="relative">
+                  <article className="card-elegant group flex flex-col overflow-hidden">
+                    <div className="relative min-h-[240px] flex-1 overflow-hidden sm:min-h-[300px] lg:min-h-[340px]">
                       {photoUrl ? (
                         <BarberPortrait
                           src={photoUrl}
                           name={barber.name}
                           alt={`${barber.name}, profesional GoBarbery`}
-                          className="aspect-[4/5] w-full max-h-[200px] sm:max-h-[240px]"
+                          className="absolute inset-0 h-full w-full"
+                          objectPosition="center 20%"
                           priority={index < 2}
-                          sizes="(max-width: 640px) 45vw, 220px"
+                          sizes="(max-width: 640px) 45vw, 280px"
                         />
                       ) : (
-                        <div className="aspect-[4/5] max-h-[200px] w-full bg-surface-raised sm:max-h-[240px]" />
+                        <div className="absolute inset-0 bg-surface-raised" />
                       )}
                     </div>
 
-                    <div className="p-4 text-center sm:p-5">
-                      <h3 className="font-heading text-base text-foreground sm:text-lg">{barber.name}</h3>
+                    <div className="shrink-0 border-t border-border/60 bg-surface-raised/95 p-3 text-center backdrop-blur-sm transition-colors duration-500 group-hover:bg-white/[0.03] sm:p-4">
+                      <h3 className="font-heading text-base text-foreground transition-colors duration-500 group-hover:text-platinum-light sm:text-lg">
+                        {barber.name}
+                      </h3>
                       <button
                         type="button"
                         onClick={() => setSelected(barber)}
-                        className="mt-4 w-full border border-border py-2.5 text-[10px] uppercase tracking-brand text-foreground transition-colors hover:border-foreground/40 hover:bg-white/[0.04]"
+                        className="interactive-row focus-ring mt-3 w-full border border-border py-2 text-[10px] uppercase tracking-brand text-foreground transition-all duration-500 hover:border-foreground/40 hover:bg-white/[0.05] group-hover:border-white/30"
+                        aria-label={`Conoce más sobre ${barber.name}`}
                       >
                         Conócelo más
                       </button>
@@ -84,6 +89,12 @@ export function BarbersGrid({ showTitle = true }: Props) {
               );
             })}
           </Stagger>
+
+          {showTitle && (
+            <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted sm:mt-10 sm:text-sm">
+              {TEAM_TRAINING_NOTE}
+            </p>
+          )}
         </div>
       </section>
 

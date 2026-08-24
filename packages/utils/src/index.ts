@@ -24,6 +24,34 @@ export function isE164Phone(phone: string): boolean {
   return /^\+[1-9]\d{6,14}$/.test(phone);
 }
 
+/**
+ * Normaliza un teléfono a E.164.
+ * Colombia por defecto: `3001234567` → `+573001234567`.
+ */
+export function normalizeToE164(input: string, defaultCountryCode = '57'): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return null;
+
+  let candidate: string;
+  if (trimmed.startsWith('+')) {
+    candidate = `+${digits}`;
+  } else if (
+    digits.startsWith(defaultCountryCode) &&
+    digits.length >= defaultCountryCode.length + 7
+  ) {
+    candidate = `+${digits}`;
+  } else if (defaultCountryCode === '57' && /^3\d{9}$/.test(digits)) {
+    candidate = `+57${digits}`;
+  } else {
+    candidate = `+${digits}`;
+  }
+
+  return isE164Phone(candidate) ? candidate : null;
+}
+
 /** Convierte Troy Oz a gramos */
 export const TROY_OZ_TO_GRAMS = 31.1035;
 

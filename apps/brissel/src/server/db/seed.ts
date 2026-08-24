@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { eq } from 'drizzle-orm';
+import { FALLBACK_PRODUCTS } from '@/lib/products-catalog';
 import { getDb } from './index';
 import * as schema from './schema';
 
@@ -27,35 +28,9 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const SEED_PRODUCTS = [
-  {
-    name: 'Anillo Solitario Oro 18k',
-    slug: 'anillo-solitario-oro-18k',
-    shortDescription: 'Diamante certificado en montura clásica.',
-    description: 'Anillo de compromiso en oro amarillo 18 quilates.',
-    category: 'rings' as const,
-    metalType: 'gold_18k' as const,
-    price: 450000000,
-    stock: 3,
-    isActive: true,
-    isFeatured: true,
-    images: [{ url: '/placeholder-ring.jpg', alt: 'Anillo solitario', order: 0 }],
-    tags: ['compromiso', 'oro', 'diamante'],
-  },
-  {
-    name: 'Collar Perla de Río',
-    slug: 'collar-perla-rio',
-    shortDescription: 'Elegancia atemporal en plata 925.',
-    category: 'necklaces' as const,
-    metalType: 'silver_925' as const,
-    price: 89000000,
-    stock: 5,
-    isActive: true,
-    isFeatured: true,
-    images: [{ url: '/placeholder-necklace.jpg', alt: 'Collar perlas', order: 0 }],
-    tags: ['perlas', 'plata'],
-  },
-];
+const SEED_PRODUCTS = FALLBACK_PRODUCTS.map(
+  ({ id: _id, specs: _specs, ...product }) => product,
+);
 
 async function seed() {
   if (!process.env.DATABASE_URL) {

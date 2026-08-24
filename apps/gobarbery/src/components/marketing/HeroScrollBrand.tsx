@@ -1,105 +1,133 @@
 'use client';
 
 import Image from 'next/image';
-import { motion, useReducedMotion, useTransform } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { useMarketingScrollContext } from '@/components/marketing/MarketingChrome';
+import { GOBARBERY_BRAND_LAYOUT_ID, GOBARBERY_LOGO } from '@/lib/brand-assets';
+import { BRAND_HANDOFF_Y } from '@/hooks/useMarketingScroll';
+import { MOTION_EASE } from '@/lib/motion-presets';
 import { cn } from '@/lib/utils';
 
-const LOGO_SRC = '/branding/logo-mark-hero.png';
+const WORDMARK = 'GOBARBERY';
+
+const LAYOUT_SPRING = {
+  type: 'spring' as const,
+  stiffness: 320,
+  damping: 34,
+  mass: 0.85,
+};
+
+const HERO_FRAME =
+  'relative h-28 w-40 sm:h-48 sm:w-72 md:h-60 md:w-[22rem] lg:h-72 lg:w-[28rem]';
+
+/** Evita re-entrance al volver del navbar (no pelear con layoutId) */
+let heroBrandHasEntered = false;
 
 export function HeroScrollBrand() {
-  const { scrollY, isCompact } = useMarketingScrollContext();
+  const { scrollY, isCompact, scrollProgress } = useMarketingScrollContext();
   const reduceMotion = useReducedMotion();
+  const motionActive = !reduceMotion;
+  const [playEntrance] = useState(() => !heroBrandHasEntered && !reduceMotion);
 
-  const scale = useTransform(scrollY, [0, 280, 520], [1, 0.88, 0.62]);
-  const rotateY = useTransform(scrollY, [0, 520], [0, 22]);
-  const rotateZ = useTransform(scrollY, [0, 520], [0, -4]);
-  const y = useTransform(scrollY, [0, 520], [0, -72]);
-  const logoOpacity = useTransform(scrollY, [0, 420, 520], [1, 0.75, 0]);
-  const ringRotate = useTransform(scrollY, [0, 520], [0, 140]);
-  const ringScale = useTransform(scrollY, [0, 520], [1, 1.18]);
-  const ringRotateAlt = useTransform(scrollY, [0, 520], [0, -90]);
-  const wordmarkY = useTransform(scrollY, [0, 520], [0, 28]);
-  const wordmarkOpacity = useTransform(scrollY, [0, 180, 420], [1, 1, 0]);
-  const letterSpacing = useTransform(scrollY, [0, 520], ['0.22em', '0.38em']);
-  const lineWidth = useTransform(scrollY, [0, 520], ['3rem', '6rem']);
+  useEffect(() => {
+    heroBrandHasEntered = true;
+  }, []);
 
-  if (isCompact && !reduceMotion) {
-    return null;
+  const smoothY = useSpring(scrollY, {
+    stiffness: 150,
+    damping: 30,
+    mass: 0.35,
+    restDelta: 0.001,
+  });
+
+  const handoff = BRAND_HANDOFF_Y;
+
+  const markScale = useTransform(smoothY, [0, handoff * 0.5, handoff], [1, 0.95, 0.88]);
+  const markY = useTransform(smoothY, [0, handoff], [0, -22]);
+
+  const wordmarkOpacity = useTransform(smoothY, [0, handoff * 0.4, handoff * 0.9], [1, 0.85, 0]);
+  const wordmarkY = useTransform(smoothY, [0, handoff], [0, 12]);
+  const lineWidth = useTransform(smoothY, [0, handoff], ['2.75rem', '4.5rem']);
+  const haloOpacity = useTransform(smoothY, [0, handoff * 0.65, handoff], [1, 0.55, 0]);
+
+  const resting = scrollProgress < 0.04;
+
+  if (isCompact) {
+    return motionActive ? <div className={HERO_FRAME} aria-hidden /> : null;
   }
 
   return (
-    <div className="relative flex flex-col items-center gap-6 sm:gap-7">
-      <div
-        className="relative h-44 w-44 sm:h-56 sm:w-56 md:h-72 md:w-72 lg:h-80 lg:w-80"
-        style={{ perspective: reduceMotion ? undefined : '1200px' }}
-      >
-        <motion.div
-          layoutId={reduceMotion ? undefined : 'gobarbery-brand-mark'}
-          className="relative h-full w-full animate-float-soft"
-          style={
-            reduceMotion
-              ? undefined
-              : {
-                  scale,
-                  y,
-                  rotateY,
-                  rotateZ,
-                  opacity: logoOpacity,
-                  transformStyle: 'preserve-3d',
-                }
-          }
-        >
-          {!reduceMotion && (
-            <>
-              <motion.div
-                className="pointer-events-none absolute -inset-6 rounded-full border border-white/[0.06]"
-                style={{ rotate: ringRotate, scale: ringScale }}
-                aria-hidden
-              />
-              <motion.div
-                className="pointer-events-none absolute -inset-3 rounded-full border border-dashed border-white/[0.08]"
-                style={{ rotate: ringRotateAlt }}
-                aria-hidden
-              />
-            </>
-          )}
-          <div
-            className="pointer-events-none absolute inset-0 scale-110 blur-3xl"
+    <div className="relative flex flex-col items-center gap-5 sm:gap-7">
+      <div className={HERO_FRAME}>
+        {/* Halo suave — sin marco ni caja */}
+        {motionActive && (
+          <motion.div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[130%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full"
             aria-hidden
-            style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)' }}
+            style={{
+              opacity: haloOpacity,
+              background:
+                'radial-gradient(ellipse at center, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 45%, transparent 70%)',
+            }}
+            animate={resting ? { opacity: [0.5, 0.9, 0.5] } : undefined}
+            transition={
+              resting ? { duration: 5, repeat: Infinity, ease: 'easeInOut' } : undefined
+            }
           />
-          <Image
-            src={LOGO_SRC}
-            alt="GOBARBERY"
-            fill
-            priority
-            className="object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.12)]"
-            sizes="(max-width: 640px) 176px, (max-width: 1024px) 224px, 320px"
-          />
+        )}
+
+        <motion.div
+          layoutId={motionActive ? GOBARBERY_BRAND_LAYOUT_ID : undefined}
+          transition={LAYOUT_SPRING}
+          className="relative h-full w-full will-change-transform"
+          style={motionActive ? { scale: markScale, y: markY } : undefined}
+          initial={playEntrance ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+        >
+          <motion.div
+            className="relative h-full w-full"
+            animate={motionActive && resting ? { y: [0, -5, 0] } : { y: 0 }}
+            transition={
+              motionActive && resting
+                ? { duration: 7.5, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.35, ease: MOTION_EASE }
+            }
+          >
+            <Image
+              src={GOBARBERY_LOGO}
+              alt="GOBARBERY"
+              fill
+              priority
+              className="object-contain object-center brightness-110 drop-shadow-[0_0_40px_rgba(255,255,255,0.28)]"
+              sizes="(max-width: 640px) 208px, (max-width: 1024px) 352px, 448px"
+            />
+          </motion.div>
         </motion.div>
       </div>
 
       <motion.div
-        className="flex flex-col items-center gap-3 text-center"
-        style={reduceMotion ? undefined : { y: wordmarkY, opacity: wordmarkOpacity }}
+        className="flex flex-col items-center gap-2.5 text-center sm:gap-3"
+        style={motionActive ? { y: wordmarkY, opacity: wordmarkOpacity } : undefined}
+        initial={motionActive ? { opacity: 0, y: 12 } : undefined}
+        animate={motionActive ? { opacity: 1, y: 0 } : undefined}
+        transition={motionActive ? { duration: 0.8, delay: 0.28, ease: MOTION_EASE } : undefined}
       >
         <motion.div
           className="h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
-          style={reduceMotion ? { width: '3rem' } : { width: lineWidth }}
+          style={motionActive ? { width: lineWidth } : { width: '2.75rem' }}
           aria-hidden
         />
-        <motion.span
+        <span
           className={cn(
-            'font-display text-xl font-black uppercase leading-none text-foreground sm:text-2xl md:text-3xl lg:text-4xl',
+            'font-display text-xl font-black uppercase leading-none tracking-[0.2em] text-foreground sm:text-2xl md:text-3xl lg:text-4xl',
           )}
-          style={reduceMotion ? undefined : { letterSpacing }}
         >
-          GOBARBERY
-        </motion.span>
+          {WORDMARK}
+        </span>
         <motion.div
           className="h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          style={reduceMotion ? { width: '3rem' } : { width: lineWidth }}
+          style={motionActive ? { width: lineWidth } : { width: '2.75rem' }}
           aria-hidden
         />
       </motion.div>

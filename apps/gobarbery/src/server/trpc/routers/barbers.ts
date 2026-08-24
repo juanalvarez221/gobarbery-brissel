@@ -26,10 +26,12 @@ export const barbersRouter = router({
   list: publicProcedure.query(async () => {
     try {
       const db = getDb();
-      return db.query.barbers.findMany({
+      const rows = await db.query.barbers.findMany({
         where: eq(barbers.isActive, true),
         orderBy: (b, { asc }) => [asc(b.order)],
       });
+      // Si la BD está vacía, usa el catálogo para no bloquear el flujo de UI
+      return rows.length > 0 ? rows : mapCatalogBarbers();
     } catch {
       return mapCatalogBarbers();
     }

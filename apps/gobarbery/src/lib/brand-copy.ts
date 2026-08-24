@@ -1,30 +1,29 @@
-/** Copy de marca — alineado a la propuesta de valor del negocio */
+/** Copy de marca — directo, sin relleno comercial */
 export const BRAND_COPY = {
-  mission:
-    'Nos especializamos en realzar tu imagen y calidad de vida con servicios profesionales, enfocados en brindar una experiencia única y personalizada.',
-  taglineShort: 'Barbershop premium',
+  mission: 'Corte, barba y cuidado facial con estándar profesional.',
+  taglineShort: 'Barbershop',
   heroHeadline: 'Realza tu imagen.',
   heroSubheadline: 'Precisión. Estilo. Confianza.',
-  servicesIntro:
-    'Servicios profesionales diseñados para tu estilo, tu ritmo y una atención que se siente hecha a tu medida.',
+  servicesIntro: 'Elige servicio, precio y duración.',
   experienceTitle: 'Por qué elegirnos',
   experienceIntro:
-    'Combinamos técnica profesional con un trato cercano para que cada cita sume a tu imagen y tu bienestar.',
-  professionalsIntro: 'Especialistas en imagen masculina. Técnica, criterio y trato profesional.',
-  testimonialsIntro: 'Clientes que confían en un servicio pensado para ellos.',
-  footerMotto: 'Imagen · Bienestar · Servicio profesional',
+    'Profesionalismo, calidez y un servicio pensado para que te sientas bien desde que entras.',
+  professionalsIntro:
+    'Cuatro profesionales, un mismo estándar. Todos capacitados en cada servicio. Elige con quien te conectes.',
+  testimonialsTitle: 'Palabra de quien ya estuvo',
+  footerMotto: 'Imagen · Estilo · Servicio',
   whyUs: [
     {
-      title: 'Imagen y estilo',
-      desc: 'Asesoría y precisión en cada corte.',
+      title: 'Profesionalismo',
+      desc: 'Equipo capacitado y criterio en cada servicio. Precisión, higiene y un estándar alto en corte, barba y tratamientos.',
     },
     {
-      title: 'Experiencia única',
-      desc: 'Ritual personalizado en un ambiente cuidado.',
+      title: 'Calidez',
+      desc: 'Te escuchamos, te asesoramos y te atendemos sin prisa. Trato cercano y respetuoso en cada visita.',
     },
     {
-      title: 'Calidad de vida',
-      desc: 'Sal con confianza, imagen y bienestar.',
+      title: 'Experiencia',
+      desc: 'Espacio cuidado, servicio completo y atención al detalle. Más que un corte: un momento premium hecho para ti.',
     },
   ],
 } as const;

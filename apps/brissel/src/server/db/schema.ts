@@ -27,14 +27,12 @@ export const metalTypeEnum = pgEnum('metal_type', [
 ]);
 
 export const productCategoryEnum = pgEnum('product_category', [
-  'rings',
-  'necklaces',
-  'bracelets',
-  'earrings',
-  'pendants',
-  'watches',
-  'custom',
-  'sets',
+  'cadenas',
+  'dijes',
+  'pulseras',
+  'anillos',
+  'aretas',
+  'topos',
 ]);
 
 export const products = pgTable('products', {

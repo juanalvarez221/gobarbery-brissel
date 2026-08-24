@@ -21,6 +21,16 @@
     scroll-behavior: smooth;
   }
 
+  /* Compensa el header fijo al navegar por anclas del home */
+  #inicio,
+  #servicios,
+  #experiencia,
+  #profesionales,
+  #testimonios,
+  [data-marketing-section] {
+    scroll-margin-top: 4.5rem;
+  }
+
   body {
     font-family: var(--font-inter), system-ui, sans-serif;
     font-weight: 400;
@@ -101,6 +111,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 2.75rem; /* 44px — touch target */
     padding: 0.875rem 2.25rem;
     font-family: var(--font-montserrat), system-ui, sans-serif;
     font-size: 0.6875rem;
@@ -112,6 +123,7 @@
     background-color: #ffffff;
     border: 1px solid #ffffff;
     border-radius: 0;
+    cursor: pointer;
     transition:
       background-color 0.2s,
       color 0.2s,
@@ -137,6 +149,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 2.75rem; /* 44px — touch target */
     padding: 0.875rem 2.25rem;
     font-family: var(--font-montserrat), system-ui, sans-serif;
     font-size: 0.6875rem;
@@ -144,6 +157,7 @@
     text-transform: uppercase;
     letter-spacing: var(--tracking-brand);
     line-height: 1;
+    cursor: pointer;
     color: var(--color-foreground);
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.35);
@@ -218,6 +232,19 @@
     }
   }
 
+  /* Booking flow: keep focused fields clear of fixed navbar + mobile CTA */
+  .booking-flow-content :is(input, textarea, select, button, [role='option']) {
+    scroll-margin-top: 5.5rem;
+    scroll-margin-bottom: 5.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .booking-flow-content :is(input, textarea, select, button, [role='option']) {
+      scroll-margin-top: 6rem;
+      scroll-margin-bottom: 1.5rem;
+    }
+  }
+
   .card-elegant {
     border: 1px solid var(--color-border);
     background-color: var(--color-surface-raised);
@@ -235,6 +262,26 @@
     box-shadow:
       0 0 0 1px rgba(255, 255, 255, 0.08),
       0 28px 56px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Pilares — barrido de luz al hover (Por qué elegirnos) */
+  .pillar-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.045) 50%,
+      transparent 58%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .pillar-card:hover::after {
+    transform: translateX(120%);
   }
 
   .pro-surface {
@@ -598,6 +645,32 @@
   --edge-delay: 2.7s;
 }
 
+@keyframes hero-wordmark-shimmer {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+.hero-wordmark-shimmer {
+  background: linear-gradient(
+    105deg,
+    #e8e8e8 0%,
+    #ffffff 38%,
+    #b8b8b8 50%,
+    #ffffff 62%,
+    #ececec 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-wordmark-shimmer 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-soft,
   .animate-ambient-drift,
@@ -607,9 +680,25 @@
   .animate-fade-edge,
   .brand-ticker-track,
   .testimonial-popup-stick,
+  .hero-wordmark-shimmer,
+  .hero-logo-sweep,
   .graphite-lightning-wash,
   .graphite-lightning-streak,
   .graphite-lightning-edge {
     animation: none !important;
+  }
+
+  .pillar-card::after {
+    display: none;
+  }
+
+  .barber-portrait-sweep {
+    display: none;
+  }
+
+  .hero-wordmark-shimmer {
+    color: var(--foreground);
+    background: none;
+    animation: none;
   }
 }

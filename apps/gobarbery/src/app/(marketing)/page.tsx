@@ -9,7 +9,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <ServicesShowcase />
+      <ServicesShowcase showDescriptions />
       <WhyUs />
       <BarbersGrid />
       <Testimonials />

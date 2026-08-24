@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AmbientBackground } from '@/components/motion/AmbientBackground';
 import { GraphiteLightningFx } from '@/components/motion/GraphiteLightningFx';
-import { SectionHeader } from '@/components/motion/SectionHeader';
 import { BRAND_COPY } from '@/lib/brand-copy';
 import { TESTIMONIALS, type Testimonial } from '@/lib/testimonials-catalog';
 import { cn } from '@/lib/utils';
@@ -245,23 +244,21 @@ export function Testimonials() {
 
   return (
     <section
-      className="layout-section relative overflow-hidden border-y border-border bg-graphite px-4 sm:px-6"
+      data-marketing-section="testimonios"
+      className="layout-section relative overflow-hidden border-y border-border bg-[#101010] px-4 sm:px-6"
       id="testimonios"
     >
       <GraphiteLightningFx seed="c" />
       <AmbientBackground variant="section" />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-graphite to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20 bg-gradient-to-t from-graphite to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 bg-gradient-to-b from-[#101010] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20 bg-gradient-to-t from-[#101010] to-transparent" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <SectionHeader
-          align="center"
-          className="relative z-20 mb-6 sm:mb-8"
-          eyebrow="Testimonios"
-          title="Lo que dicen"
-          description={BRAND_COPY.testimonialsIntro}
-        />
+        <header className="relative z-20 mb-6 text-center sm:mb-8">
+          <h2 className="section-title">{BRAND_COPY.testimonialsTitle}</h2>
+          <div className="divider-shimmer mx-auto mt-6 h-px w-16" aria-hidden />
+        </header>
 
         {reduceMotion ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

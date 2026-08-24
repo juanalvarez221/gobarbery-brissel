@@ -37,3 +37,8 @@ drizzle/meta
 
 # Sentry
 .sentryclirc
+.vercel
+
+# Python cache (Cursor skills)
+**/__pycache__/
+*.pyc

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { ServiceIcon } from '@/components/shared/ServiceIcon';
 import { BUSINESS_SERVICES, pesosToCents } from '@/lib/services-catalog';
 import { formatCurrency } from '@/lib/utils';
 import { trpc } from '@/lib/trpc/client';
@@ -19,7 +20,9 @@ const FALLBACK_SERVICES = BUSINESS_SERVICES.map((service, index) => ({
 
 export function ServiceSelector() {
   const router = useRouter();
-  const { data: services, isLoading, isError } = trpc.services.list.useQuery();
+  const { data: services, isLoading, isError } = trpc.services.list.useQuery(undefined, {
+    retry: false,
+  });
   const { serviceId, setService } = useBookingStore();
   const items =
     services?.length ? services : isError || (!isLoading && !services?.length) ? FALLBACK_SERVICES : [];
@@ -28,24 +31,23 @@ export function ServiceSelector() {
     return (
       <div className="grid gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-20 animate-pulse border border-border bg-border/20" />
+          <div key={i} className="h-24 animate-pulse border border-border bg-border/20" />
         ))}
       </div>
     );
   }
 
   if (!items.length) {
-    return <p className="text-muted">No hay servicios disponibles en este momento.</p>;
+    return <p className="text-muted">No hay servicios disponibles.</p>;
   }
 
-  const usingFallback = !services?.length;
+  const usingFallback = !services?.length || services.every((s) => String(s.id).startsWith('fallback-'));
 
   return (
     <div className="grid gap-3">
       {usingFallback && (
-        <p className="text-muted text-sm border border-border px-4 py-3">
-          Catálogo visible en modo vista previa. Las reservas en línea se activan al conectar la base
-          de datos del negocio.
+        <p className="border border-border px-4 py-3 text-sm text-muted">
+          Vista previa del catálogo. La confirmación final de la cita requiere base de datos.
         </p>
       )}
       {items.map((service) => (
@@ -53,7 +55,6 @@ export function ServiceSelector() {
           key={service.id}
           type="button"
           onClick={() => {
-            if (usingFallback) return;
             setService({
               id: service.id,
               name: service.name,
@@ -63,34 +64,34 @@ export function ServiceSelector() {
             router.push('/agendar/barbero');
           }}
           className={cn(
-            'flex w-full flex-col gap-3 p-5 text-left transition-colors sm:flex-row sm:items-center sm:justify-between card-elegant',
-            usingFallback && 'cursor-not-allowed opacity-80',
-            !usingFallback && 'hover:border-gold/40',
-            serviceId === service.id ? 'border-gold/50 bg-gold/5' : '',
+            'group card-elegant focus-ring flex w-full cursor-pointer flex-col gap-3 p-4 text-left transition-colors sm:flex-row sm:items-center sm:gap-5 sm:p-5',
+            'active:border-white/50 hover:border-white/40',
+            serviceId === service.id ? 'border-white/60 bg-white/[0.06]' : '',
           )}
+          aria-pressed={serviceId === service.id}
         >
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              {'isStyleOfWeek' in service && service.isStyleOfWeek && (
-                <span className="ui-label border border-foreground/25 bg-foreground/10 px-2 py-1 text-foreground">
-                  Estilo de la semana
-                </span>
+          <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5">
+            <ServiceIcon name={service.name} category={service.category} size="lg" />
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {service.isPopular && (
+                  <span className="ui-label border border-white/15 px-2 py-0.5 text-[9px]">Top</span>
+                )}
+                <p className="font-heading text-base capitalize text-foreground sm:text-lg">
+                  {service.name}
+                </p>
+              </div>
+              {service.description && (
+                <p className="mt-1 text-xs leading-relaxed text-copy">{service.description}</p>
               )}
-              {service.isPopular && (
-                <span className="ui-label border border-platinum/30 px-2 py-1">
-                  Popular
-                </span>
-              )}
-              <p className="font-heading text-xl capitalize">{service.name}</p>
+              <p className="mt-1 font-mono text-xs text-muted">
+                {service.durationMinutes} min · {service.category}
+              </p>
             </div>
-            {service.description && (
-              <p className="text-muted mt-1 text-sm line-clamp-2">{service.description}</p>
-            )}
-            <p className="font-mono text-xs text-muted mt-2">
-              {service.durationMinutes} min · {service.category}
-            </p>
           </div>
-          <span className="font-mono text-foreground sm:text-lg">
+
+          <span className="shrink-0 self-end font-mono text-sm text-foreground sm:self-auto sm:text-base">
             {formatCurrency(service.price, 'es-CO', 'COP')}
           </span>
         </button>

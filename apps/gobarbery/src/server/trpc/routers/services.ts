@@ -52,10 +52,11 @@ export const servicesRouter = router({
           orderBy: (s, { desc, asc }) => [desc(s.isPopular), asc(s.name)],
         });
         const sorted = sortWithStyleOfWeek(all, await getActiveStyleOfWeek());
+        const list = sorted.length > 0 ? sorted : mapCatalogServices();
         if (input?.category) {
-          return sorted.filter((s) => s.category === input.category);
+          return list.filter((s) => s.category === input.category);
         }
-        return sorted;
+        return list;
       } catch {
         const all = mapCatalogServices();
         if (input?.category) {

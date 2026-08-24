@@ -105,6 +105,25 @@ export const appointmentsRouter = router({
       ? `[MODO SILENCIO] ${input.notes ?? ''}`.trim()
       : input.notes;
 
+    const uuidRe =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    const drinkId =
+      input.drinkProductId && uuidRe.test(input.drinkProductId) ? input.drinkProductId : null;
+    const crossSellId =
+      input.crossSellProductId && uuidRe.test(input.crossSellProductId)
+        ? input.crossSellProductId
+        : null;
+
+    const premiumBits = [
+      input.preferredMusic ? `Música: ${input.preferredMusic}` : null,
+      input.preferredTowel ? `Extra: ${input.preferredTowel}` : null,
+    ].filter(Boolean);
+
+    const composedNotes = [notesWithSilent, premiumBits.length ? premiumBits.join(' · ') : null]
+      .filter(Boolean)
+      .join(' | ');
+
     const [appointment] = await db
       .insert(appointments)
       .values({
@@ -114,9 +133,9 @@ export const appointmentsRouter = router({
         status: 'confirmed',
         scheduledAt: input.scheduledAt,
         endsAt,
-        notes: notesWithSilent,
+        notes: composedNotes || null,
         silentMode: input.silentMode ?? false,
-        drinkProductId: input.drinkProductId ?? null,
+        drinkProductId: drinkId,
         cancellationDeadline,
         confirmedAt: new Date(),
       })
@@ -124,8 +143,8 @@ export const appointmentsRouter = router({
 
     const { addonsTotalCents } = await attachAppointmentAddons({
       appointmentId: appointment.id,
-      crossSellProductId: input.crossSellProductId,
-      drinkProductId: input.drinkProductId,
+      crossSellProductId: crossSellId ?? undefined,
+      drinkProductId: drinkId ?? undefined,
       recordedBy: 'client',
     }).catch(() => ({ addonsTotalCents: 0 }));
 
@@ -165,12 +184,15 @@ export const appointmentsRouter = router({
     const client = await db.query.clients.findFirst({
       where: eq(clients.phone, input.phone),
     });
-    if (!client) return [];
+    if (!client) {
+      return { client: null, appointments: [] as const };
+    }
 
     const rows = await db
       .select({
         appointment: appointments,
         serviceName: services.name,
+        serviceDuration: services.durationMinutes,
         barberName: barbers.name,
         servicePrice: services.price,
       })
@@ -180,7 +202,10 @@ export const appointmentsRouter = router({
       .where(eq(appointments.clientId, client.id))
       .orderBy(desc(appointments.scheduledAt));
 
-    return rows;
+    return {
+      client: { id: client.id, name: client.name, phone: client.phone },
+      appointments: rows,
+    };
   }),
 
   cancel: publicProcedure.input(cancelAppointmentSchema).mutation(async ({ input }) => {

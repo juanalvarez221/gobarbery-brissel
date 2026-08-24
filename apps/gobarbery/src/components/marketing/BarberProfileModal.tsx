@@ -7,8 +7,8 @@ import { GoldButton } from '@/components/shared/GoldButton';
 import {
   resolveBarberBio,
   resolveBarberPhoto,
-  resolveBarberSpecialties,
   resolveBarberTagline,
+  TEAM_TRAINING_NOTE,
 } from '@/lib/barbers-catalog';
 
 export type BarberProfile = {
@@ -44,7 +44,6 @@ export function BarberProfileModal({ barber, onClose }: BarberProfileModalProps)
   const photoUrl = barber ? resolveBarberPhoto(barber.slug, barber.photoUrl) : null;
   const bio = barber ? resolveBarberBio(barber.slug, barber.bio) : '';
   const tagline = barber ? resolveBarberTagline(barber.slug, barber.bio) : '';
-  const specialties = barber ? resolveBarberSpecialties(barber.slug) : [];
 
   return (
     <AnimatePresence>
@@ -72,17 +71,20 @@ export function BarberProfileModal({ barber, onClose }: BarberProfileModalProps)
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden border border-border bg-graphite shadow-elevated sm:max-h-[85vh]"
           >
-            <div className="relative shrink-0">
+            <div className="relative shrink-0 bg-[#1a1a1a]">
               {photoUrl ? (
                 <BarberPortrait
                   src={photoUrl}
                   name={barber.name}
                   alt={barber.name}
-                  className="aspect-[16/10] w-full max-h-[240px]"
+                  className="h-[min(48vh,360px)] w-full"
+                  objectFit="contain"
+                  objectPosition="center center"
                   sizes="512px"
+                  interactive={false}
                 />
               ) : (
-                <div className="aspect-[16/10] max-h-[240px] w-full bg-surface-raised" />
+                <div className="h-[min(48vh,360px)] w-full bg-surface-raised" />
               )}
               <button
                 type="button"
@@ -95,27 +97,16 @@ export function BarberProfileModal({ barber, onClose }: BarberProfileModalProps)
             </div>
 
             <div className="flex flex-1 flex-col overflow-y-auto p-6 sm:p-8">
-              <p className="ui-label text-muted">Profesional GoBarbery</p>
+              <p className="ui-label text-muted">Equipo GoBarbery</p>
               <h2 id="barber-modal-title" className="mt-2 font-heading text-2xl text-foreground">
                 {barber.name}
               </h2>
               <p className="mt-3 text-sm text-platinum-light">{tagline}</p>
               <div className="divider-shimmer my-5 h-px w-12" aria-hidden />
 
-              {specialties.length > 0 && (
-                <div className="mb-5 flex flex-wrap gap-2">
-                  {specialties.map((item) => (
-                    <span
-                      key={item}
-                      className="border border-border px-2.5 py-1 text-[9px] uppercase tracking-brand text-muted"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
-
               {bio && <p className="text-sm leading-relaxed text-copy">{bio}</p>}
+
+              <p className="mt-5 text-xs leading-relaxed text-muted sm:text-sm">{TEAM_TRAINING_NOTE}</p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <GoldButton href={`/agendar/barbero?barber=${barber.slug}`} className="w-full sm:flex-1">

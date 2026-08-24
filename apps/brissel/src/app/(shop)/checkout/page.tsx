@@ -20,7 +20,7 @@ export default function CheckoutPage() {
 
   return (
     <section className="py-16 px-6 max-w-xl mx-auto">
-      <h1 className="font-display text-4xl mb-8">Checkout</h1>
+      <h1 className="font-display text-4xl font-black mb-8">Checkout</h1>
       <p className="text-muted text-sm mb-8">
         Integración con Stripe pendiente. Completa tus datos para continuar.
       </p>
